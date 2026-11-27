@@ -56,6 +56,16 @@ canvas#c{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 30px rgb
 .hib.on{border:1.5px solid var(--gold);box-shadow:0 0 0 5px rgba(255,183,3,.25)}
 .hib input{min-width:0;width:100%;font:600 1rem var(--b);color:var(--ink);background:transparent;border:0;border-bottom:1.5px dashed var(--line);padding:3px 0}
 .hib small{color:var(--mut);font-weight:600}
+.sync{margin:0;font-size:.85rem;color:var(--mut)}
+.login{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:radial-gradient(55% 45% at 50% 40%,var(--spot),transparent 70%),linear-gradient(160deg,var(--bg1),var(--bg2))}
+.login[hidden]{display:none}
+.lbox{width:min(100%,360px);display:grid;gap:12px;padding:28px 24px;border-radius:26px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 20px 50px rgba(30,10,60,.25)}
+.lbox h2{font:800 1.4rem var(--d);margin:0}
+.lbox p{margin:0;color:var(--mut)}
+.lbox label{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+.lbox input{font:600 1rem var(--b);color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px}
+.lbox input:focus-visible{outline:3px solid #e0357a;outline-offset:2px}
+.lerr{min-height:1.2em;color:#d6336c;font-weight:600;font-size:.9rem}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-width:2.4rem;padding:4px 10px;border-radius:999px;font:800 .9rem var(--d);text-align:center;background:var(--line);color:var(--ink)}
 .chip.new{background:#ffb703;color:#2a1450}
@@ -75,14 +85,17 @@ canvas#c{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 30px rgb
 </div>
 <section class="side">
 <p class="status" id="st" aria-live="polite"></p>
+<p class="sync" id="sy"></p>
 <div class="cards" id="cards"></div>
 <button class="link" id="reset">Ulang dari awal</button>
+<button class="link" id="out">Keluar</button>
 </section>
 </main>
 <div class="rv" id="rv" hidden role="dialog" aria-modal="true" aria-label="Pemenang">
 <div class="box"><div class="p" id="rvp"></div><p class="l">Nomor pemenang</p><div class="n" id="rvn"></div><button class="go" id="rvb">Lanjut</button></div>
 </div>
 <canvas id="fx"></canvas>
+<div class="login" id="lg" role="dialog" aria-modal="true" aria-labelledby="lh"><div class="lbox"><h2 id="lh">Masuk</h2><p>Masuk untuk membuka undian dan melanjutkan hasil sebelumnya.</p><label>Username<input id="lu" autocomplete="username" autocapitalize="none"></label><label>Password<input id="lp" type="password" autocomplete="current-password"></label><div class="lerr" id="le" role="alert"></div><button class="go" id="lgb">Masuk</button></div></div>
 <script>
 const $=id=>document.getElementById(id),N=24,T=0,TAU=Math.PI*2,seg=TAU/N,S=1000,C=S/2;
 const cv=$('c'),x=cv.getContext('2d'),fx=$('fx'),f=fx.getContext('2d');
@@ -127,7 +140,7 @@ function render(){
     d.querySelector('input').oninput=e=>{prizes[i].n=e.target.value};
     el.appendChild(d);
   });
-  const hv=W.length>=T,done=W.length>=N;const h=document.createElement('div');h.className='hib'+(hv&&!done?' on':'');h.innerHTML='<input aria-label="Nama hadiah hiburan" value="'+hib.replace(/"/g,'&quot;')+'"><small>'+(hv?(W.length-T)+' dari '+(N-T)+' angka sudah dapat hadiah':'Sisa '+(N-T)+' angka lainnya tetap dapat hadiah ini')+'</small><div class="chips">'+W.slice(T).map((n,k)=>'<span class="chip'+(k===W.length-T-1?' new':'')+'">'+n+'</span>').join('')+'</div>';h.querySelector('input').oninput=e=>{hib=e.target.value};el.appendChild(h);const b=$('spin');
+  const hv=W.length>=T,done=W.length>=N;const h=document.createElement('div');h.className='hib'+(hv&&!done?' on':'');h.innerHTML='<input aria-label="Nama hadiah hiburan" value="'+hib.replace(/"/g,'&quot;')+'"><small>'+(hv?(W.length-T)+' dari '+(N-T)+' angka sudah dapat hadiah':'Sisa '+(N-T)+' angka lainnya tetap dapat hadiah ini')+'</small><div class="chips">'+W.slice(T).map((n,k)=>'<span class="chip'+(k===W.length-T-1?' new':'')+'">'+n+'</span>').join('')+'</div>';h.querySelector('input').oninput=e=>{hib=e.target.value;clearTimeout(st);st=setTimeout(save,700)};el.appendChild(h);const b=$('spin');
   b.disabled=!!anim||done;b.textContent=done?'SELESAI':'PUTAR';
   const lastMsg=W.length>T?'Nomor '+W[W.length-1]+' dapat '+hib+'. ':'';$('st').textContent=anim?'Roda berputar…':done?lastMsg+'Semua '+N+' angka sudah mendapat hadiah.':W.length<T?'Giliran berikutnya: '+prizes[W.length].n:lastMsg+'Berikutnya: '+hib+'.';
 }
@@ -141,7 +154,7 @@ function spin(){
 }
 function finish(){
   const w=anim.win,i=W.length;
-  rot=anim.s+anim.d;W.push(w);anim=null;render();
+  rot=anim.s+anim.d;W.push(w);anim=null;render();save();
   $('rvp').textContent=(i<T?prizes[i].n:hib);$('rvn').textContent=w;
   $('rvb').textContent=W.length>=N?'Selesai':'Lanjut';
   $('rv').hidden=false;$('rvb').focus();boom();
@@ -168,9 +181,55 @@ function loop(t){
   requestAnimationFrame(loop);
 }
 $('spin').onclick=spin;
+const LK='undian-masuk',M=document.querySelector('main');
+function lock(on){$('lg').hidden=!on;M.inert=on;if(on)setTimeout(()=>$('lu').focus(),50)}
+function tryLogin(){
+  if($('lu').value.trim().toLowerCase()==='admin'&&$('lp').value==='admin'){
+    try{localStorage.setItem(LK,'1')}catch(e){}
+    $('lp').value='';$('le').textContent='';lock(false);
+  }else{$('le').textContent='Username atau password salah.'}
+}
+$('lgb').onclick=tryLogin;
+['lu','lp'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin()}));
+$('out').onclick=()=>{if(anim)return;try{localStorage.removeItem(LK)}catch(e){}$('lu').value='';lock(true)};
+let ok=false;try{ok=localStorage.getItem(LK)==='1'}catch(e){}
+lock(!ok);
 $('rvb').onclick=()=>{$('rv').hidden=true;$('spin').focus()};
-$('reset').onclick=()=>{if(anim)return;W=[];rot=0;$('rv').hidden=true;render()};
+let rc=0;$('reset').onclick=()=>{if(anim)return;const b=$('reset');if(W.length&&!rc){b.textContent='Yakin hapus semua hasil? Tekan lagi';rc=setTimeout(()=>{rc=0;b.textContent='Ulang dari awal'},4000);return;}clearTimeout(rc);rc=0;b.textContent='Ulang dari awal';W=[];rot=0;$('rv').hidden=true;render();save();};
 render();requestAnimationFrame(loop);
+let store=null,ver=0,tm=null,st=null;
+const setSync=t=>{$('sy').textContent=t};
+function save(){
+  if(!store)return;
+  ver=Date.now();
+  store.set({W:W.slice(),hib:hib,v:ver}).then(()=>setSync('Tersimpan otomatis.')).catch(()=>setSync('Gagal menyimpan. Mungkin tampilan ini hanya bisa melihat.'));
+}
+function apply(d){
+  if(!Array.isArray(d.W))return;
+  W=d.W.filter((n,i,a)=>Number.isInteger(n)&&n>=1&&n<=N&&a.indexOf(n)===i);
+  if(typeof d.hib==='string')hib=d.hib.slice(0,60);
+  rot=W.length?-Math.PI/2-(W[W.length-1]-.5)*seg:0;
+  $('rv').hidden=true;render();
+}
+function onSnap(s){
+  clearTimeout(tm);
+  if(s.metadata.hasPendingWrites)return;
+  const d=s.exists?s.data():null;
+  if(!d){setSync('Tersimpan otomatis di semua perangkat.');return;}
+  if(d.v===ver||anim)return;
+  ver=d.v;apply(d);
+  setSync(W.length?'Dilanjutkan dari hasil tersimpan.':'Tersimpan otomatis di semua perangkat.');
+}
+setSync('Menghubungkan penyimpanan…');
+tm=setTimeout(()=>setSync('Belum tersambung ke penyimpanan. Hasil belum tersimpan.'),10000);
+(async()=>{
+  try{
+    const db=await claude.use('db');
+    if(!db){clearTimeout(tm);setSync('Penyimpanan otomatis tidak tersedia di tampilan ini.');return;}
+    store=db.doc('undian/state');
+    store.onSnapshot(onSnap,()=>{clearTimeout(tm);setSync('Penyimpanan tidak bisa dibaca.');});
+  }catch(e){clearTimeout(tm);setSync('Penyimpanan otomatis tidak tersedia.');}
+})();
 </script>
 </body>
 </html>
