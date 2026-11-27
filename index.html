@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Undian Doorprize 1–24</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg1:#f3eefc;--bg2:#e2d6f6;--card:#fffaff;--ink:#241240;--mut:#6a5b85;--line:#d6c9ec;--gold:#d99a00;--spot:rgba(224,53,122,.2);--num:#c4206a;
+--d:Unbounded,"Arial Black",system-ui,sans-serif;--b:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1a0f2e;--bg2:#2d1654;--card:#2a1a49;--ink:#fff4e0;--mut:#bba9d8;--line:#4b3680;--spot:rgba(255,183,3,.16);--num:#ffb703;color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#1a0f2e;--bg2:#2d1654;--card:#2a1a49;--ink:#fff4e0;--mut:#bba9d8;--line:#4b3680;--spot:rgba(255,183,3,.16);--num:#ffb703;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--b);background:radial-gradient(55% 45% at 30% 42%,var(--spot),transparent 70%),linear-gradient(160deg,var(--bg1),var(--bg2))}
+main{display:grid;gap:26px;width:min(1080px,100%);margin:0 auto;padding:22px 16px 44px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;padding-top:44px}}
+header{grid-column:1/-1}
+h1{font:800 clamp(1.5rem,4.5vw,2.4rem)/1.1 var(--d);margin:0 0 8px;letter-spacing:-.02em}
+header p{margin:0;color:var(--mut);max-width:46ch}
+.wheel{position:relative;width:min(100%,560px);aspect-ratio:1;margin:0 auto}
+canvas#c{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 30px rgba(30,10,60,.35))}
+.ptr{position:absolute;top:-.8%;left:50%;width:7%;transform:translateX(-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+#spin{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;cursor:pointer;color:#2a1450;font:800 clamp(.65rem,2.6vw,1.15rem) var(--d);background:radial-gradient(circle at 35% 30%,#fff3b0,#ffb703 60%,#c98f0a);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 -4px 8px rgba(120,70,0,.4);transition:transform .15s}
+#spin:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.06)}
+#spin:active:not(:disabled){transform:translate(-50%,-50%) scale(.95)}
+#spin:disabled{cursor:default;filter:saturate(.5) brightness(.9)}
+#spin:focus-visible,.go:focus-visible,.link:focus-visible{outline:3px solid #e0357a;outline-offset:3px}
+.side{display:grid;gap:14px}
+.status{margin:0;font-weight:600;color:var(--mut);min-height:1.4em}
+.cards{display:grid;gap:12px}
+.card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);transition:box-shadow .3s,border-color .3s}
+.card.top{padding:20px 20px;border-radius:26px}
+.card.on{border-color:var(--gold);box-shadow:0 0 0 5px rgba(255,183,3,.25)}
+.medal{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 1.15rem var(--d);color:#2a1450}
+.top .medal{width:58px;height:58px;font-size:1.5rem}
+.m1{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffb703 60%,#c98f0a)}
+.m2{background:radial-gradient(circle at 35% 30%,#fff,#c9ced8 60%,#8d95a6)}
+.m3{background:radial-gradient(circle at 35% 30%,#ffd9b8,#d98a4e 60%,#8f4a1c)}
+.card input{min-width:0;width:100%;font:600 1rem var(--b);color:var(--ink);background:transparent;border:0;border-bottom:1.5px dashed var(--line);padding:3px 0}
+.num{font:800 2rem var(--d);color:var(--num);min-width:2.2ch;text-align:right}
+.top .num{font-size:2.8rem}
+.num.empty{color:var(--line)}
+.link{justify-self:start;background:none;border:0;padding:4px 0;font:600 .95rem var(--b);color:var(--mut);text-decoration:underline;cursor:pointer}
+.rv{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(18,6,36,.72);backdrop-filter:blur(6px)}
+.rv[hidden]{display:none}
+.box{text-align:center;color:#fff4e0;padding:34px 44px 30px;border-radius:32px;border:3px solid #ffd75e;background:radial-gradient(circle at 50% 0%,#5a2a9a,#2a1450 70%);box-shadow:0 0 60px rgba(255,183,3,.35);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.box .p{font:800 1.2rem var(--d)}
+.box .l{opacity:.75;margin:6px 0 0}
+.box .n{font:800 clamp(5rem,26vw,10rem)/1 var(--d);color:#ffb703;margin:6px 0 18px;text-shadow:0 0 30px rgba(255,183,3,.5)}
+.go{border:0;border-radius:999px;padding:12px 32px;font:800 1rem var(--d);background:#ffb703;color:#2a1450;cursor:pointer}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none}
+.hib{display:grid;gap:10px;padding:14px 16px;border-radius:16px;background:var(--card);border:1.5px dashed var(--line);transition:box-shadow .3s,border-color .3s}
+.hib.on{border:1.5px solid var(--gold);box-shadow:0 0 0 5px rgba(255,183,3,.25)}
+.hib input{min-width:0;width:100%;font:600 1rem var(--b);color:var(--ink);background:transparent;border:0;border-bottom:1.5px dashed var(--line);padding:3px 0}
+.hib small{color:var(--mut);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:2.4rem;padding:4px 10px;border-radius:999px;font:800 .9rem var(--d);text-align:center;background:var(--line);color:var(--ink)}
+.chip.new{background:#ffb703;color:#2a1450}
+@media(prefers-reduced-motion:reduce){.box{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Undian Doorprize</h1>
+<p>Angka 1–24, semua angka mendapat hadiah. Tekan tombol di tengah roda untuk memutar.</p>
+</header>
+<div class="wheel">
+<canvas id="c" width="1000" height="1000" role="img" aria-label="Roda undian angka 1 sampai 24"></canvas>
+<svg class="ptr" viewBox="0 0 24 42" aria-hidden="true"><path d="M12 40 L2 7 Q12 -2 22 7 Z" fill="#e0357a" stroke="#ffd75e" stroke-width="2.5" stroke-linejoin="round"/></svg>
+<button id="spin">PUTAR</button>
+</div>
+<section class="side">
+<p class="status" id="st" aria-live="polite"></p>
+<div class="cards" id="cards"></div>
+<button class="link" id="reset">Ulang dari awal</button>
+</section>
+</main>
+<div class="rv" id="rv" hidden role="dialog" aria-modal="true" aria-label="Pemenang">
+<div class="box"><div class="p" id="rvp"></div><p class="l">Nomor pemenang</p><div class="n" id="rvn"></div><button class="go" id="rvb">Lanjut</button></div>
+</div>
+<canvas id="fx"></canvas>
+<script>
+const $=id=>document.getElementById(id),N=24,T=0,TAU=Math.PI*2,seg=TAU/N,S=1000,C=S/2;
+const cv=$('c'),x=cv.getContext('2d'),fx=$('fx'),f=fx.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL=['#e0357a','#0f9b8e','#ffb703','#6d28d9','#ff6b35'];
+const prizes=[{m:'3',n:'Doorprize 3'},{m:'2',n:'Doorprize 2'},{m:'1',n:'Doorprize Utama'}];
+let rot=0,anim=null,W=[],parts=[],hib='Doorprize';
+function draw(t){
+  x.clearRect(0,0,S,S);
+  const g=x.createLinearGradient(0,0,S,S);g.addColorStop(0,'#fff3b0');g.addColorStop(.5,'#c98f0a');g.addColorStop(1,'#ffe27a');
+  x.beginPath();x.arc(C,C,494,0,TAU);x.fillStyle=g;x.fill();
+  x.beginPath();x.arc(C,C,446,0,TAU);x.fillStyle='#2a1450';x.fill();
+  const ph=Math.floor(t/(anim?90:RM?1e9:650));
+  for(let k=0;k<30;k++){
+    const a=k*TAU/30,on=(k+ph)%2===0;
+    x.beginPath();x.arc(C+Math.cos(a)*470,C+Math.sin(a)*470,11,0,TAU);
+    x.fillStyle=on?'#fff6c9':'#8a6410';x.shadowColor='#ffd75e';x.shadowBlur=on?22:0;x.fill();
+  }
+  x.shadowBlur=0;
+  x.save();x.translate(C,C);x.rotate(rot);
+  for(let i=0;i<N;i++){
+    x.beginPath();x.moveTo(0,0);x.arc(0,0,430,i*seg,(i+1)*seg);x.closePath();
+    x.fillStyle=COL[i%5];x.fill();
+    x.strokeStyle='rgba(255,244,224,.85)';x.lineWidth=2.5;x.stroke();
+    const won=W.includes(i+1);
+    if(won){x.fillStyle='rgba(26,15,46,.78)';x.fill();}
+    x.save();x.rotate((i+.5)*seg);x.translate(352,0);x.rotate(Math.PI/2);
+    x.font='800 52px Unbounded,Arial Black,sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.fillStyle=won?'rgba(255,244,224,.3)':(i%5===2?'#2a1450':'#fff');
+    x.fillText(i+1,0,0);x.restore();
+  }
+  x.restore();
+  x.beginPath();x.arc(C,C,104,0,TAU);x.fillStyle='#2a1450';x.fill();x.lineWidth=8;x.strokeStyle='#ffd75e';x.stroke();
+}
+function rnd(m){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%m}
+function render(){
+  const el=$('cards');el.innerHTML='';
+  [2,1,0].filter(i=>i<T).forEach(i=>{
+    const p=prizes[i],w=W[i],d=document.createElement('div');
+    d.className='card'+(i===2?' top':'')+(W.length===i?' on':'');
+    d.innerHTML=`<span class="medal m${p.m}">${p.m}</span><input aria-label="Nama hadiah ${p.m}" value="${p.n.replace(/"/g,'&quot;')}"><span class="num${w?'':' empty'}">${w||'?'}</span>`;
+    d.querySelector('input').oninput=e=>{prizes[i].n=e.target.value};
+    el.appendChild(d);
+  });
+  const hv=W.length>=T,done=W.length>=N;const h=document.createElement('div');h.className='hib'+(hv&&!done?' on':'');h.innerHTML='<input aria-label="Nama hadiah hiburan" value="'+hib.replace(/"/g,'&quot;')+'"><small>'+(hv?(W.length-T)+' dari '+(N-T)+' angka sudah dapat hadiah':'Sisa '+(N-T)+' angka lainnya tetap dapat hadiah ini')+'</small><div class="chips">'+W.slice(T).map((n,k)=>'<span class="chip'+(k===W.length-T-1?' new':'')+'">'+n+'</span>').join('')+'</div>';h.querySelector('input').oninput=e=>{hib=e.target.value};el.appendChild(h);const b=$('spin');
+  b.disabled=!!anim||done;b.textContent=done?'SELESAI':'PUTAR';
+  const lastMsg=W.length>T?'Nomor '+W[W.length-1]+' dapat '+hib+'. ':'';$('st').textContent=anim?'Roda berputar…':done?lastMsg+'Semua '+N+' angka sudah mendapat hadiah.':W.length<T?'Giliran berikutnya: '+prizes[W.length].n:lastMsg+'Berikutnya: '+hib+'.';
+}
+function spin(){
+  if(anim||W.length>=N)return;
+  const av=[];for(let n=1;n<=N;n++)if(!W.includes(n))av.push(n);
+  const win=av[rnd(av.length)],target=-Math.PI/2-(win-.5)*seg;
+  const delta=(((target-rot)%TAU)+TAU)%TAU+TAU*(RM?2:(W.length<T?7:5));
+  anim={s:rot,d:delta,t0:performance.now(),dur:RM?1200:(W.length<T?6000:4500),win};
+  render();
+}
+function finish(){
+  const w=anim.win,i=W.length;
+  rot=anim.s+anim.d;W.push(w);anim=null;render();
+  $('rvp').textContent=(i<T?prizes[i].n:hib);$('rvn').textContent=w;
+  $('rvb').textContent=W.length>=N?'Selesai':'Lanjut';
+  $('rv').hidden=false;$('rvb').focus();boom();
+}
+function boom(){
+  if(RM)return;
+  fx.width=innerWidth;fx.height=innerHeight;
+  parts=Array.from({length:150},()=>({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*18,vy:-Math.random()*15-4,r:Math.random()*6+3,c:COL[rnd(5)],a:Math.random()*TAU,va:(Math.random()-.5)*.4}));
+}
+function loop(t){
+  if(anim){
+    const p=Math.max(0,Math.min(1,(t-anim.t0)/anim.dur));
+    rot=anim.s+anim.d*(1-Math.pow(1-p,4));
+    if(p>=1)finish();
+  }
+  draw(t);
+  if(parts.length){
+    f.clearRect(0,0,fx.width,fx.height);
+    parts.forEach(q=>{q.vy+=.35;q.vx*=.99;q.x+=q.vx;q.y+=q.vy;q.a+=q.va;
+      f.save();f.translate(q.x,q.y);f.rotate(q.a);f.fillStyle=q.c;f.fillRect(-q.r,-q.r/2,q.r*2,q.r);f.restore();});
+    parts=parts.filter(q=>q.y<fx.height+30);
+    if(!parts.length)f.clearRect(0,0,fx.width,fx.height);
+  }
+  requestAnimationFrame(loop);
+}
+$('spin').onclick=spin;
+$('rvb').onclick=()=>{$('rv').hidden=true;$('spin').focus()};
+$('reset').onclick=()=>{if(anim)return;W=[];rot=0;$('rv').hidden=true;render()};
+render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
